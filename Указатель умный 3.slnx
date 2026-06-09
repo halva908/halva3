@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Указатель умный 3.vcxproj" />
+  <Project Path="Указатель умный 3.vcxproj" Id="6db7f8db-6409-4c83-9623-d12dff28e45a" />
 </Solution>

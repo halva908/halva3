@@ -1,68 +1,65 @@
 ﻿#include <iostream>
+#include <stdexcept>
 
 template <typename T>
-class SimpleUniquePtr {
+class UniquePtr {
 private:
-    T* m_ptr; 
+    T* ptr_; 
 
 public:
-  
-    explicit SimpleUniquePtr(T* ptr = nullptr) : m_ptr(ptr) {}
+    
+    explicit UniquePtr(T* ptr = nullptr) : ptr_(ptr) {}
 
-  
-    ~SimpleUniquePtr() {
-        delete m_ptr;
+    
+    ~UniquePtr() {
+        delete ptr_;
     }
 
     
-    SimpleUniquePtr(const SimpleUniquePtr&) = delete;
+    UniquePtr(const UniquePtr&) = delete;
+    UniquePtr& operator=(const UniquePtr&) = delete;
 
-    
-    SimpleUniquePtr& operator=(const SimpleUniquePtr&) = delete;
-
-   
+ 
     T& operator*() const {
-        return *m_ptr;
+        if (ptr_ == nullptr) {
+            throw std::runtime_error("Dereferencing a null pointer");
+        }
+        return *ptr_;
     }
 
-   
+  
     T* operator->() const {
-        return m_ptr;
+        return ptr_;
     }
 
     
     T* release() {
-        T* temp = m_ptr;
-        m_ptr = nullptr;
+        T* temp = ptr_;
+        ptr_ = nullptr;
         return temp;
     }
 
     
     T* get() const {
-        return m_ptr;
+        return ptr_;
     }
 };
 
 
-struct Item {
-    int value;
-    Item(int val) : value(val) { std::cout << "Item created\n"; }
-    ~Item() { std::cout << "Item destroyed\n"; }
-};
-
 int main() {
-    {
-      
-        SimpleUniquePtr<Item> ptr(new Item(42));
+    try {
+        UniquePtr<int> p1(new int(42));
+        std::cout << "Value: " << *p1 << std::endl;
 
-        
-        std::cout << "Value: " << (*ptr).value << std::endl;
+        int* raw = p1.release();
+        std::cout << "Released value: " << *raw << std::endl;
+        delete raw; 
+        UniquePtr<int> p2(nullptr);
+        std::cout << *p2 << std::endl; 
 
-        
-        Item* raw = ptr.release();
-        std::cout << "Released value: " << raw->value << std::endl;
-
-        delete raw;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
     }
 
     return 0;
